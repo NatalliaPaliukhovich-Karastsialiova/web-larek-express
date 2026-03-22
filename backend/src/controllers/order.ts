@@ -7,11 +7,11 @@ import BadRequestError from '../errors/bad-request-error';
 
 const OrderValidator = mongoose.model('OrderValidator', orderSchema);
 
-export const createOrder = async (req: Request, res: Response, next: NextFunction) => {
+const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const orderForValidation = new OrderValidator(req.body);
     const validationError = orderForValidation.validateSync();
-    
+
     if (validationError) {
       const firstError = Object.values(validationError.errors)[0].message;
       return next(new BadRequestError(firstError));
@@ -28,12 +28,13 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
     }
 
     let calculatedTotal = 0;
-    for (const product of products) {
+    products.forEach((product) => {
       if (product.price === null || product.price === undefined) {
         return next(new BadRequestError(`Товар с id ${product._id} не продается`));
       }
       calculatedTotal += product.price;
-    }
+      return null;
+    });
 
     if (calculatedTotal !== total) {
       return next(new BadRequestError('Неверная сумма заказа'));
@@ -47,6 +48,8 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
     if (error.name === 'CastError') {
       return next(new BadRequestError('Передан невалидный ID товара'));
     }
-    next(error);
+    return next(error);
   }
 };
+
+export default createOrder;

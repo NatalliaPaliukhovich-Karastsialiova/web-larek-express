@@ -4,7 +4,7 @@ import BadRequestError from '../errors/bad-request-error';
 import ConflictError from '../errors/conflict-error';
 import NotFoundError from '../errors/not-found-error';
 
-export const getProducts = async (req: Request, res: Response, next: NextFunction) => {
+export const getProducts = async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const products = await Product.find({});
     const total = await Product.countDocuments();
@@ -23,13 +23,14 @@ export const createProduct = async (req: Request, res: Response, next: NextFunct
     res.status(200).send(product);
   } catch (error: any) {
     if (error.name === 'ValidationError') {
-      next(new BadRequestError('Ошибка валидации данных при создании товара'));
-    } else if (error.code === 11000) {
-      next(new ConflictError('Товар с таким названием уже существует'));
-    } else {
-      next(error);
+      return next(new BadRequestError('Ошибка валидации данных при создании товара'));
     }
+    if (error.code === 11000) {
+      return next(new ConflictError('Товар с таким названием уже существует'));
+    }
+    return next(error);
   }
+  return null;
 };
 
 export const updateProduct = async (req: Request, res: Response, next: NextFunction) => {
@@ -44,13 +45,14 @@ export const updateProduct = async (req: Request, res: Response, next: NextFunct
     res.send(product);
   } catch (error: any) {
     if (error.name === 'ValidationError') {
-      next(new BadRequestError('Ошибка валидации данных при обновлении товара'));
-    } else if (error.code === 11000) {
-      next(new ConflictError('Товар с таким названием уже существует'));
-    } else {
-      next(error);
+      return next(new BadRequestError('Ошибка валидации данных при обновлении товара'));
     }
+    if (error.code === 11000) {
+      return next(new ConflictError('Товар с таким названием уже существует'));
+    }
+    return next(error);
   }
+  return null;
 };
 
 export const deleteProduct = async (req: Request, res: Response, next: NextFunction) => {
