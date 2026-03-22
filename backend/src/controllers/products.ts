@@ -20,7 +20,7 @@ export const getProducts = async (_req: Request, res: Response, next: NextFuncti
 export const createProduct = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const product = await Product.create(req.body);
-    res.status(200).send(product);
+    res.status(201).send(product);
   } catch (error: any) {
     if (error.name === 'ValidationError') {
       return next(new BadRequestError('Ошибка валидации данных при создании товара'));
